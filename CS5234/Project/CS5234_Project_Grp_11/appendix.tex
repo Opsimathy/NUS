@@ -1,0 +1,51 @@
+\section*{AI Usage Declaration}
+Images were drawn on paper and then uploaded to Claude for image generation. GPT-6 Astra was used in \cref{sec:randomised_algo,sec:lower_bound,sec:deterministic} for drafting, polishing, formatting and proofreading. The overall writeup is still done by the authors. The authors take full responsibility for the content and quality of the submitted work.
+
+\section{The Full Algorithm \textnormal{\textsc{FindHorizontalPivot}}}\label{appendix:findhorizontalpivot}
+\begin{algorithm}[h!]
+\caption{Finding a horizontal pivot in three stages}
+\label{alg:find-horizontal-pivot}
+\begin{algorithmic}[1]
+\Require An $m\times k$ matrix $A$ with distinct entries.
+\Ensure The position $(i,j)$ of a horizontal pivot, or \textsc{Failed}.
+\Function{FindHorizontalPivot}{$A$}
+\State $R\gets\{1,\ldots,m\}$
+
+\Statex \textbf{Stage 1: Reducing the candidate rows}
+\State $t\gets\infty$
+\While{$|R|>\lfloor m^{19/20}\rfloor$}
+    \For{each row $r\in R$}
+        \State $q_r\gets A_{r,\operatorname{Rand}(k)}$ \Comment{Independent uniform index in $\{1,\ldots,k\}$}
+    \EndFor
+    \State $\mathcal{S}\gets(q_r)_{r\in R}$
+    \State $q\gets\operatorname{Select}(\mathcal{S},\lceil3|R|/4\rceil)$ \Comment{Select by rank, counting repetitions}
+    \State $t\gets\min\{t,q\}$
+    \State $R\gets\{r\in R:q_r\le t\}$
+\EndWhile
+\If{$R=\varnothing$}
+    \State \Return \textsc{Failed}
+\EndIf
+
+\Statex \textbf{Stage 2: Choosing a candidate}
+\State $c\gets\lfloor m^{1/20}\rfloor$
+\For{each remaining row $r\in R$}
+    \For{$\ell=1,\ldots,c$}
+        \State $x_\ell\gets A_{r,\operatorname{Rand}(k)}$
+    \EndFor
+    \State $\mathcal{S}_r\gets(x_1,\ldots,x_c)$
+    \State $q'_r\gets\operatorname{Select}(\mathcal{S}_r,\lfloor2c/5\rfloor)$
+\EndFor
+\State $i\gets\operatorname*{argmin}_{r\in R}q'_r$
+\State $p\gets q'_i$
+
+\Statex \textbf{Stage 3: Verification of the pivot}
+\State Find the unique $j$ such that $A_{i,j}=p$
+\State $b\gets|\{c\in\{1,\ldots,k\}:A_{i,c}<p\}|$
+\If{$p>t$ \textbf{or} $b<\lfloor k/4\rfloor$}
+    \State \Return \textsc{Failed}
+\Else
+    \State \Return $(i,j)$
+\EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}

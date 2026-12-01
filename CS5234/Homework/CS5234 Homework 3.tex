@@ -1,0 +1,66 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsfonts, enumitem, bbm}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\title{CS5234 Homework 3}
+\author{Li Jiaru (Student ID: A0332008U)}
+\date{\today}
+\begin{document}
+\maketitle
+\paragraph{Problem 1}
+\begin{enumerate}
+\item Fix $h$ and a bucket with coordinates $S$. A term in the expansion of $Y$ has sign product $$\prod_{l=1}^p g_l(i_l)=\prod_{l=1}^{p-1}g_l(i_l)g_l(i_p).$$
+Its expectation is $1$ when $i_1=\dots=i_p$ and $0$ otherwise. Thus $$\E_g[Y\mid h]=\sum_{i\in S}x_i^p.$$
+Summing over buckets gives, by the law of total expectation, $$\E[X\mid h]=\E[X]=F_p.$$
+\item Expand $Y^2$ and consider the two coordinates selected from $C_p[b]^2$. If they are equal, each other squared counter must also select equal coordinates. These terms contribute $Q^p$. If they are distinct, say $i,j$, each other squared counter must select either $(i,j)$ or $(j,i)$. These terms contribute $$2^{p-1}\sum_{i\ne j}x_i^px_j^p=2^{p-1}(A^2-T).$$
+Therefore, we have $$\E_g[Y^2\mid h]=Q^p+2^{p-1}(A^2-T).$$
+Using $\E_g[Y\mid h]=A$, $A^2\le Q^p$, and $T\ge 0$, we get $$\Var_g(Y\mid h)=Q^p+(2^{p-1}-1)A^2-2^{p-1}T\le2^{p-1}Q^p.$$
+Note that, conditional on $h$, different buckets use independent signs. Also, $\E[X\mid h]=F_p$ is constant. Hence, by the given inequality and the law of total variance, we have
+$$\Var(X)=\E_h[\Var_g(X\mid h)]\le2^{p-1}\E_h\left[\sum_{b=1}^B\left(\sum_{i:h(i)=b}x_i^2\right)^p\right]\le2^{p-1}c_pF_p^2.$$
+\item Average $s=\lceil 2^{p+1}c_p/\varepsilon^2\rceil$ independent copies. For $F_p>0$, Chebyshev's inequality gives
+$$\Pr\left[\left|\frac1s\sum_{j=1}^sX_j-F_p\right|>\varepsilon F_p\right]\le\frac{2^{p-1}c_p}{s\varepsilon^2}\le\frac14.$$
+Take the median of $t=O(\log(1/\delta))$ such averages. Chernoff's bound implies that the median, denoted as $\hat F_p$, satisfies $$\Pr[|\hat F_p-F_p|\le\varepsilon F_p]\ge1-\delta.$$
+Output $(\hat F_p)^{1/p}$ as the estimate. Then we have $$(1-\varepsilon)||x||_p\le(1-\varepsilon)^{1/p}||x||_p\le(\hat F_p)^{1/p}\le(1+\varepsilon)^{1/p}||x||_p\le(1+\varepsilon)||x||_p,$$
+so this is a $(1\pm\varepsilon)$ estimate. Each copy uses $pB$ counters, so the total space complexity is
+$$k=pBst=O\left(\frac{m^{\frac{p-2}{p-1}}}{\varepsilon^2}\log\left(\frac1\delta\right)\right).$$
+If $x=0$, all the estimates are exactly zero.
+\item Index the rows by $(r,q,l,b)$ where $r\in[t]$ is the group, $q\in[s]$ is the copy, $l\in[p]$ is the list, and $b\in[B]$ is the bucket. The number of rows is exactly $tspB=k$ as in Part 3. Then we can define $$R_{(r,q,l,b),i}=g_l^{(r,q)}(i)\mathbbm{1}[h^{r,q}(i)=b].$$
+By definition we have
+$$(Rx)_{(r,q,l,b)}=\sum_{i:h^{(r,q)}(i)=b}g_l^{(r,q)}(i)x_i=C_l^{(r,q)}[b].$$
+Thus $y=Rx$ and an update $a_j=(i_j,\Delta_j)$ changes $$x\gets x+\Delta_je_{i_j},\quad y\gets y+\Delta_jRe_{i_j},$$
+where $e_\alpha$ denotes the vector with $1$ at its $\alpha$th coordinate and $0$ otherwise.
+
+As the counters are linear in $x$, it is still a linear sketch.
+\end{enumerate}
+\paragraph{Problem 2}
+\begin{enumerate}
+\item We can store $\pi$ and its inverse in $O(n\log n)$ bits. Use a fixed $O(nL^2)$-edge buffer and stop on overflow. Since each edge takes $O(\log n)$ bits, the space complexity is $O(n\log^3 n)$ bits.
+
+Consider storing all edges inside $S_1$ in one pass. Then $$|E(G[S_1])|\le t_1^2/2\le(100\sqrt n L)^2/2=O(nL^2).$$
+This is deterministic as we can run greedy algorithm on this stored graph in permutation order to obtain $I_1$.
+\item Initialize a marked set containing $I_1$. During one additional pass, mark every vertex adjacent to $I_1$. The unmarked vertices are exactly $V_1=V\setminus(I_1\cup N_G(I_1))$, which uses $O(n\log n)$ bits.
+\item Fix $v$. While $v$ is active with more than $d$ active neighbors, the next permutation position is one of those neighbors with probability at least $d/n$. That neighbor is selected by greedy and removes $v$. Since active degrees never increase,
+$$\Pr[v\in A_s\land\deg_{G[A_s]}(v)>d]
+\le(1-d/n)^s\le e^{-ds/n}.$$
+A union bound over $v$ gives
+$$\Pr\left[\max_{v\in A_s}\deg_{G[A_s]}(v)>d\right]\le ne^{-ds/n}.$$
+Taking $s=t_1$ and $d=\sqrt n$ gives failure probability
+$$ne^{-100L}\le n^{-20}\le n^{-10},$$
+so the probability is at least $1-n^{-10}$. (If $t_1=n$, then $V_1=\varnothing$.)
+\item If $t_2\le n/2$, condition on the first block and on maximum degree in $V_1$ being at most $\sqrt n$. The remaining permutation is uniform. Each vertex's number of active neighbors sampled into $S_2$ has mean at most $$\frac{\sqrt n|S_2|}{n-t_1}\le200n^{1/4}L.$$
+Chernoff's bound and a union bound show that all these counts are at most $600n^{1/4}L$, except with probability $n^{-20}$. Hence
+$$|E(G[S_2\cap V_1])|\le\frac12|S_2|600n^{1/4}L\le30000nL^2.$$
+Including failure of the previous degree bound, the overflow probability is at most $2n^{-20}\le n^{-10}$. Store this induced graph in one pass and run greedy to find $I_2$. Another pass removes $I_2$ and its neighbors from $V_1$, giving $V_2$.
+
+If $t_2>n/2$, then
+$n^{1/4}<200L$, so $\sqrt{n}=O(L^2)$. Thus the entire $G[V_1]$ fits in $O(nL^2)$ edges on the degree event. Store it in one pass and compute $I_2,V_2$ locally. Applying Part 3 with $s=t_2$ and $d=n^{1/4}$ gives the required degree bound for $V_2$. (If $t_2=n$, it is empty.)
+\item Repeat the same two-pass procedure while $t_j\le n/2$. Before phase $j$, the degree bound is $n^{2^{-(j-1)}}$. The calculation in Part 4 gives sampled degrees $O(n^{2^{-j}}L)$, so the stored graph has $O(n^{1-2^{-j}}L n^{2^{-j}}L)=O(nL^2)$ edges. The overflow probability is at most $n^{-10}$, and Part 3 gives the next degree bound $n^{2^{-j}}$.
+
+If $t_j>n/2$, then $n^{2^{-j}}<200L$, so $n^{2^{-(j-1)}}=O(L^2)$. Store the entire remaining active graph in one final pass and finish greedy in memory. If this happens at $j=1$, the same inequality gives $n=O(L^2)$, so the original graph fits deterministically.
+
+For $n\ge4$, by $j=\lceil\log_2L\rceil$, we have $n^{2^{-j}}\le2$, so stopping has occurred. Therefore there are $O(\log\log n)$ passes. (For $n<4$, store the graph in one pass.)
+
+There are at most $\lceil\log_2L\rceil\le n$ phases. A union bound over degree and overflow failures gives probability at most $2n\cdot n^{-10}\le1/n$. Otherwise the algorithm exactly simulates greedy and outputs a maximal independent set as required.
+\end{enumerate}
+\end{document}

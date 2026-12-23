@@ -13,11 +13,9 @@ These include:
     1. IT5003 Data Structures and Algorithms
     2. CS4268 Quantum Computing
     3. CS5275 The Algorithm Designer's Toolkit
-    4. (CP5105 Internal Capstone)
 * AY 26/27 Sem 1
     1. IT5007 Software Engineering on Application Architecture
     2. CS5234 Algorithms at Scale
-    3. (CP5105 Internal Capstone)
 
 ## Disclaimer
 
